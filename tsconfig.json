@@ -18,12 +18,5 @@
     "types": ["node"]
   },
   "exclude": ["**/lib"],
-  "include": [
-    "./packages",
-    "./*.js",
-    "./*.cjs",
-    "./*.ts",
-    "./**/eslint.config.mjs",
-    "./vitest.config.ts"
-  ]
+  "include": ["./packages", "./*.js", "./*.cjs", "./*.ts", "./vitest.config.mts"]
 }

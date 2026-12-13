@@ -5,5 +5,3 @@ command -v nvm >/dev/null || . "${NVM_DIR:-"$HOME/.nvm"}"/nvm.sh
 nvm use --silent
 
 yarn
-
-yarn workspace @noahnu/eslint-import-resolver-require prepack
