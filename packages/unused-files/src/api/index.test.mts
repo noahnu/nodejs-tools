@@ -192,4 +192,38 @@ describe('findUnusedFiles', () => {
     expect(result.used).toHaveLength(1)
     expect(result.unused).toHaveLength(0)
   })
+
+  it('reports files beyond the depth limit as unused', async () => {
+    await using context = await createTempDir()
+
+    await context.writeFile('entry.ts', 'import "./direct"')
+    await context.writeFile('direct.ts', 'import "./transitive"')
+    await context.writeFile('transitive.ts', 'export {}')
+
+    const result = await findUnusedFiles({
+      entryFiles: ['entry.ts'],
+      cwd: context.dir,
+      depth: 0,
+    })
+
+    expect(result.unused).toEqual(['transitive.ts'])
+    expect(result.unused).not.toContain('direct.ts')
+  })
+
+  it('only searches the requested source directories', async () => {
+    await using context = await createTempDir()
+
+    await context.writeFile('src/entry.ts', 'import "./dep"')
+    await context.writeFile('src/dep.ts', 'export {}')
+    await context.writeFile('other/orphan.ts', 'export {}')
+
+    const result = await findUnusedFiles({
+      entryFiles: ['src/entry.ts'],
+      sourceDirectories: ['src'],
+      cwd: context.dir,
+    })
+
+    expect(result.used.sort()).toEqual(['src/dep.ts', 'src/entry.ts'])
+    expect(result.unused).toEqual([])
+  })
 })
