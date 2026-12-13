@@ -2,9 +2,6 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 
-// @ts-expect-error Symbol.asyncDispose is read-only in the type definitions.
-Symbol.asyncDispose ??= Symbol.for('asyncDispose')
-
 export interface TempDirContext {
   dir: string
   writeFile: (name: string, contents: string) => Promise<string>
