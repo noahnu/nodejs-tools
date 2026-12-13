@@ -13,4 +13,4 @@ const cli = new Cli({
 
 cli.register(BaseCommand)
 
-void cli.runExit(process.argv.slice(2))
+await cli.runExit(process.argv.slice(2))
