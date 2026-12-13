@@ -2,8 +2,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 
-// eslint-disable-next-line @typescript-eslint/ban-ts-comment
-// @ts-expect-error
+// @ts-expect-error Symbol.asyncDispose is read-only in the type definitions.
 Symbol.asyncDispose ??= Symbol.for('asyncDispose')
 
 export interface TempDirContext {
