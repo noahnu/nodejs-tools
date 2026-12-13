@@ -13,4 +13,4 @@ const cli = new Cli({
 
 cli.register(SemverUpCommand)
 
-cli.runExit(process.argv.slice(2))
+void cli.runExit(process.argv.slice(2))
