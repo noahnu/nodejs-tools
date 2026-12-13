@@ -16,4 +16,4 @@ const cli = new Cli({
 
 cli.register(DependencyCheckerCommand)
 
-cli.runExit(process.argv.slice(2))
+void cli.runExit(process.argv.slice(2))

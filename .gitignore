@@ -16,7 +16,6 @@ node_modules
 !.yarn/plugins
 !.yarn/versions
 !.yarn/patches
-!.yarn/sdks
 .pnp.*
 
 # Transient Files

@@ -6,11 +6,8 @@
   },
   "search.exclude": {
     "**/.yarn": true,
-    "**/.pnp.*": true
+    "**/node_modules": true
   },
-  "typescript.tsdk": ".yarn/sdks/typescript/lib",
-  "typescript.enablePromptUseWorkspaceTsdk": true,
-  "oxc.path.oxfmt": ".yarn/sdks/oxfmt/bin/oxfmt",
-  "oxc.path.oxlint": ".yarn/sdks/oxlint/bin/oxlint",
-  "oxc.path.tsgolint": ".yarn/sdks/oxlint-tsgolint/bin/tsgolint"
+  "typescript.tsdk": "node_modules/typescript/lib",
+  "typescript.enablePromptUseWorkspaceTsdk": true
 }

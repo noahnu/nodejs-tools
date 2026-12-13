@@ -14,7 +14,7 @@ export default defineConfig({
       provider: 'v8',
       reportsDirectory: 'raw-coverage/vitest',
       reporter: CI ? ['json'] : ['text', 'json'],
-      include: ['packages/**/src/**/*.{ts,mts}', '.yarn/__virtual__/**/packages/**/*.{cts,ts,mts}'],
+      include: ['packages/**/src/**/*.{ts,mts}'],
       exclude: [
         '**/node_modules/**',
         '**/__mocks__/**',

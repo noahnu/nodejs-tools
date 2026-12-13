@@ -15,10 +15,9 @@
     "rootDir": ".",
     "emitDeclarationOnly": true,
     "outDir": ".tmp/tsc/root",
-    "typeRoots": ["./.yarn/types/@types"],
     "types": ["node"]
   },
-  "exclude": ["**/lib", "./.pnp.*"],
+  "exclude": ["**/lib"],
   "include": [
     "./packages",
     "./*.js",

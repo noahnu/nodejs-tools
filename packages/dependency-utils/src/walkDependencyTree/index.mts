@@ -17,6 +17,11 @@ import { resolveRealpath } from '../utils.mjs'
 
 const debug = createDebug('dependency-utils:walk')
 
+const formatLoc = (loc: TSESTree.SourceLocation | null | undefined): string => {
+  if (!loc) return 'unknown'
+  return `${loc.start.line}:${loc.start.column}-${loc.end.line}:${loc.end.column}`
+}
+
 const DEFAULT_DEPTH_LIMIT = -1 // no depth limit
 const VALID_EXTENSIONS = new Set<string>(['ts', 'tsx', 'mts', 'cts', 'js', 'jsx', 'mjs', 'cjs'])
 
@@ -93,9 +98,7 @@ export async function* walkDependencyTree(
             source: arg.value,
           })
         } else {
-          debug(
-            `${source}: Dynamic require expression found at ${node.loc?.start}:${node.loc?.end}`,
-          )
+          debug(`${source}: Dynamic require expression found at ${formatLoc(node.loc)}`)
         }
       }
     },
@@ -119,7 +122,7 @@ export async function* walkDependencyTree(
         })
       } else {
         // We're seeing node.loc occasionally be null
-        debug(`${source}: Dynamic import expression found at ${node.loc?.start}:${node.loc?.end}`)
+        debug(`${source}: Dynamic import expression found at ${formatLoc(node.loc)}`)
       }
     },
   }

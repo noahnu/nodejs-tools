@@ -165,7 +165,7 @@ class ValidateSchemaCommand extends Command {
         }
       }
 
-      for await (const file of await fg.globStream(globPattern, {
+      for await (const file of fg.globStream(globPattern, {
         dot: false,
         ignore,
         absolute: true,
