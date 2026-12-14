@@ -32,15 +32,15 @@
   "dependencies": {
     "@noahnu/dependency-utils": "workspace:^0.0.9",
     "@types/debug": "^4.1.13",
-    "@yarnpkg/cli": "^4.18.0",
-    "@yarnpkg/core": "^4.9.1",
+    "@yarnpkg/cli": "^4.19.0",
+    "@yarnpkg/core": "^4.9.3",
     "@yarnpkg/fslib": "^3.1.5",
     "clipanion": "^4.0.0-rc.4",
     "debug": "^4.4.3",
     "fast-glob": "^3.3.3",
     "micromatch": "^4.0.8",
     "typanion": "^3.14.0",
-    "yaml": "^2.9.0"
+    "yaml": "^2.9.1"
   },
   "devDependencies": {
     "@noahnu/internal-test-utils": "workspace:*",
