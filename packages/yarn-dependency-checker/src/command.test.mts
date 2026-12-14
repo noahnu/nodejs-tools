@@ -12,6 +12,27 @@ import { DependencyCheckerCommand } from './command.mjs'
 
 const execFileAsync = promisify(execFile)
 
+process.on('unhandledRejection', (reason) => {
+  console.error('[debug-ci] unhandledRejection', reason)
+})
+
+function logCaptured(
+  label: string,
+  result: { exitCode: number; stdout: string; stderr: string },
+): void {
+  console.error(
+    `[debug-ci] ${label} ${JSON.stringify({
+      ...result,
+      cwd: process.cwd(),
+      PROJECT_CWD: process.env.PROJECT_CWD ?? null,
+      INIT_CWD: process.env.INIT_CWD ?? null,
+      CI: process.env.CI ?? null,
+      GITHUB_ACTIONS: process.env.GITHUB_ACTIONS ?? null,
+      GITHUB_EVENT_NAME: process.env.GITHUB_EVENT_NAME ?? null,
+    })}`,
+  )
+}
+
 function capture(): { stream: Writable; text: () => string } {
   let data = ''
   const stream = new Writable({
@@ -35,7 +56,19 @@ async function runChecker(args: string[]): Promise<{
   const previous = process.cwd()
   try {
     const exitCode = await cli.run(args, { stdout: stdout.stream, stderr: stderr.stream })
-    return { exitCode, stdout: stdout.text(), stderr: stderr.text() }
+    const immediate = { exitCode, stdout: stdout.text(), stderr: stderr.text() }
+    logCaptured(`checker immediate ${args.join(' ')}`, immediate)
+    await new Promise((resolve) => setImmediate(resolve))
+    const afterImmediate = { exitCode, stdout: stdout.text(), stderr: stderr.text() }
+    if (afterImmediate.stdout !== immediate.stdout || afterImmediate.stderr !== immediate.stderr) {
+      logCaptured(`checker after immediate ${args.join(' ')}`, afterImmediate)
+    }
+    await new Promise((resolve) => setTimeout(resolve, 100))
+    const afterTimeout = { exitCode, stdout: stdout.text(), stderr: stderr.text() }
+    if (afterTimeout.stdout !== immediate.stdout || afterTimeout.stderr !== immediate.stderr) {
+      logCaptured(`checker after timeout ${args.join(' ')}`, afterTimeout)
+    }
+    return immediate
   } finally {
     process.chdir(previous)
   }
@@ -73,10 +106,26 @@ describe('yarn-dependency-checker', () => {
     await fs.promises.writeFile(path.join(appDir, 'src', 'index.ts'), 'import "debug"\n')
     await fs.promises.writeFile(path.join(root, 'index.ts'), 'import "debug"\n')
 
-    await execFileAsync('yarn', ['install'], {
-      cwd: root,
-      env: { ...process.env, YARN_ENABLE_IMMUTABLE_INSTALLS: 'false' },
-    })
+    try {
+      const install = await execFileAsync('yarn', ['install'], {
+        cwd: root,
+        env: { ...process.env, YARN_ENABLE_IMMUTABLE_INSTALLS: 'false' },
+      })
+      console.error('[debug-ci] checker yarn install ok', install)
+    } catch (error) {
+      console.error('[debug-ci] checker yarn install failed', error)
+      throw error
+    }
+    console.error(
+      '[debug-ci] checker fixture',
+      JSON.stringify({
+        root,
+        entries: await fs.promises.readdir(root),
+        yarnDir: await fs.promises
+          .readdir(path.join(root, '.yarn'))
+          .catch((error: Error) => error.message),
+      }),
+    )
   }, 60_000)
 
   afterAll(async () => {

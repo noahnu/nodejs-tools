@@ -212,6 +212,7 @@ class SemverUpCommand extends Command<CommandContext> {
 
       return report.exitCode()
     } catch (err) {
+      console.error('[debug-ci] semver-up catch', err)
       this.context.stderr.write(`${String(err)}\n`)
       return 1
     }
