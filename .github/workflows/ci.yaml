@@ -74,7 +74,7 @@ jobs:
       - uses: noahnu/.github/.github/actions/setup-node@main
 
       - name: Post Preview
-        uses: monoweave/github-action-preview@ba0d968e9a4a7a783dddcff1a0e1952b29fe49a9 # v1.1.1
+        uses: monoweave/github-action-preview@a30201914a14b46685ea988ebadb54437cabfc6d # v1.1.2
 
   required_checks:
     name: Required Checks
