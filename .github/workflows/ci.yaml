@@ -9,14 +9,14 @@ on:
 jobs:
   prepare:
     name: Prepare
-    runs-on: ubuntu-24.04-arm
+    runs-on: ubuntu-26.04-arm
     if: (!contains(github.event.head_commit.message, '[skip ci]'))
     steps:
       - uses: noahnu/.github/.github/actions/setup-node@main
 
   lint:
     name: Lint
-    runs-on: ubuntu-24.04-arm
+    runs-on: ubuntu-26.04-arm
     needs: [prepare]
     steps:
       - uses: noahnu/.github/.github/actions/setup-node@main
@@ -31,7 +31,7 @@ jobs:
 
   typecheck:
     name: Typecheck
-    runs-on: ubuntu-24.04-arm
+    runs-on: ubuntu-26.04-arm
     needs: [prepare]
     steps:
       - uses: noahnu/.github/.github/actions/setup-node@main
@@ -42,7 +42,7 @@ jobs:
 
   build:
     name: Build
-    runs-on: ubuntu-24.04-arm
+    runs-on: ubuntu-26.04-arm
     needs: [prepare]
     steps:
       - uses: noahnu/.github/.github/actions/setup-node@main
@@ -53,7 +53,7 @@ jobs:
 
   test:
     name: Test
-    runs-on: ubuntu-24.04-arm
+    runs-on: ubuntu-26.04-arm
     needs: [prepare]
     steps:
       - uses: noahnu/.github/.github/actions/setup-node@main
@@ -64,7 +64,7 @@ jobs:
 
   preview:
     name: Preview
-    runs-on: ubuntu-24.04-arm
+    runs-on: ubuntu-26.04-arm
     needs: [prepare]
     if: github.event_name == 'pull_request'
     permissions:
@@ -84,7 +84,7 @@ jobs:
       - lint
       - typecheck
       - test
-    runs-on: ubuntu-24.04-arm
+    runs-on: ubuntu-26.04-arm
     if: always()
     steps:
       - name: Fail on error
