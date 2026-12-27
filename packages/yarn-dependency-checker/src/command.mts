@@ -1,7 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 
-import { resolveRealpath, walkDependencyTree } from '@noahnu/dependency-utils'
+import { ImportDescriptorKind, resolveRealpath, walkDependencyTree } from '@noahnu/dependency-utils'
 import { getPluginConfiguration } from '@yarnpkg/cli'
 import {
   type CommandContext,
@@ -30,6 +30,7 @@ interface IssueReport {
 interface ConfigFile {
   workspaces?: string[]
   devFiles?: string[]
+  typeImportsAsDev?: boolean
   exclude?: string[]
   include?: string[]
   ignorePackages?: string[]
@@ -57,6 +58,10 @@ class DependencyCheckerCommand extends Command<CommandContext> {
   })
 
   devFilesPatterns?: string[] = Option.Array('--dev-files', { required: false })
+  typeImportsAsDev = Option.Boolean('--type-imports-as-dev', {
+    required: false,
+    description: 'Treat type-only imports as development dependencies.',
+  })
 
   exclude = Option.Array('--exclude', {
     description:
@@ -110,6 +115,7 @@ class DependencyCheckerCommand extends Command<CommandContext> {
     this.include ??= configFile?.include
     this.exclude ??= configFile?.exclude
     this.devFilesPatterns ??= configFile?.devFiles
+    this.typeImportsAsDev ??= configFile?.typeImportsAsDev
     this.includeTopLevelWorkspace ??= configFile?.includeTopLevelWorkspace
 
     this.#ignorePatterns = ['**/node_modules', '**/dist', ...(this.exclude ?? [])]
@@ -241,8 +247,9 @@ class DependencyCheckerCommand extends Command<CommandContext> {
     for (const file of files) {
       const currentFile = await resolveRealpath(path.resolve(cwd, file))
 
-      for await (const { source } of walkDependencyTree(currentFile, {
+      for await (const { source, kind } of walkDependencyTree(currentFile, {
         depth: 0,
+        distinguishTypeImports: this.typeImportsAsDev,
         includeBuiltins: false,
         visited: visitedFiles,
         suppressResolverFailures: this.#suppressResolverFailures,
@@ -252,7 +259,8 @@ class DependencyCheckerCommand extends Command<CommandContext> {
         if (!pkgName) continue
 
         // Invalid name
-        if (!structUtils.tryParseIdent(pkgName) || !pkgName.match(/^[@a-z]/i)) {
+        const ident = structUtils.tryParseIdent(pkgName)
+        if (!ident || !pkgName.match(/^[@a-z]/i)) {
           continue
         }
 
@@ -269,7 +277,11 @@ class DependencyCheckerCommand extends Command<CommandContext> {
         }
 
         const isDevFile = micromatch.isMatch(file, this.#devFilePatterns)
-        if (isDevFile) {
+        // Declared peers already satisfy source imports, including type-only ones.
+        const isDevImport =
+          kind === ImportDescriptorKind.TypeImport &&
+          !workspace.manifest.peerDependencies.has(ident.identHash)
+        if (isDevFile || isDevImport) {
           devDependencies.add(pkgName)
         } else {
           dependencies.add(pkgName)

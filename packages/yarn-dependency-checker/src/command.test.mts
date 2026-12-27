@@ -100,11 +100,13 @@ describe('yarn-dependency-checker', () => {
   async function writeApp({
     dependencies,
     devDependencies,
+    peerDependencies,
     source,
     test,
   }: {
     dependencies?: Record<string, string>
     devDependencies?: Record<string, string>
+    peerDependencies?: Record<string, string>
     source?: string
     test?: string
   }): Promise<void> {
@@ -112,6 +114,7 @@ describe('yarn-dependency-checker', () => {
       name: '@fixture/app',
       dependencies,
       devDependencies,
+      peerDependencies,
     })
     const sourceFile = path.join(appDir, 'src', 'index.ts')
     const testFile = path.join(appDir, 'src', 'index.test.ts')
@@ -137,6 +140,48 @@ describe('yarn-dependency-checker', () => {
 
     expect(result.exitCode).not.toBe(0)
     expect(result.stdout).toContain('Missing dependencies: debug')
+  })
+
+  it('accepts type-only imports as dev dependencies only when requested', async () => {
+    await writeApp({
+      devDependencies: { debug: '^4.4.3', semver: '^7.6.0' },
+      source: 'import type { Debug } from "debug"\nimport { type SemVer } from "semver"\n',
+    })
+
+    const result = await runChecker(['--cwd', appDir])
+    expect(result.stdout).toContain('Missing dependencies: debug, semver')
+    expect((await runChecker(['--cwd', appDir, '--type-imports-as-dev'])).exitCode).toBe(0)
+  })
+
+  it('keeps accepting declared peers used by type-only and runtime imports', async () => {
+    await writeApp({
+      peerDependencies: { debug: '^4.4.3' },
+      source: 'import "debug"\nimport type { Debug } from "debug"\n',
+    })
+
+    expect((await runChecker(['--cwd', appDir, '--type-imports-as-dev'])).exitCode).toBe(0)
+  })
+
+  it('reports undeclared type imports as missing dev dependencies via config', async () => {
+    await writeApp({ source: 'import type { Debug } from "debug"\n' })
+    const config = path.join(root, 'types.yaml')
+    await fs.promises.writeFile(config, 'typeImportsAsDev: true\n')
+
+    const result = await runChecker(['--cwd', appDir, '--config', config])
+    expect(result.exitCode).not.toBe(0)
+    expect(result.stdout).toContain('Missing dev dependencies: debug')
+  })
+
+  it('still requires runtime dependencies for mixed and side-effect imports', async () => {
+    await writeApp({
+      devDependencies: { debug: '^4.4.3', semver: '^7.6.0' },
+      source:
+        'import "debug"\nimport type { Debug } from "debug"\nimport { type SemVer, valid } from "semver"\n',
+    })
+
+    const result = await runChecker(['--cwd', appDir, '--type-imports-as-dev'])
+    expect(result.exitCode).not.toBe(0)
+    expect(result.stdout).toContain('Missing dependencies: debug, semver')
   })
 
   it('reports a package imported only from tests when it is not declared', async () => {

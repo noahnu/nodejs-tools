@@ -37,6 +37,8 @@ export interface WalkDependencyTreeOptions {
   ignorePatterns?: string[]
   /** Whether to include NodeJS builtins. */
   includeBuiltins?: boolean
+  /** Report explicit type-only imports separately from runtime imports. */
+  distinguishTypeImports?: boolean
   /** Whether to suppress resolver failures, i.e. best effort. */
   suppressResolverFailures?: boolean
 }
@@ -49,6 +51,7 @@ export async function* walkDependencyTree(
     depth = DEFAULT_DEPTH_LIMIT,
     ignorePatterns,
     includeBuiltins = false,
+    distinguishTypeImports = false,
     suppressResolverFailures = false,
   }: WalkDependencyTreeOptions = {},
 ): AsyncGenerator<DependencyTreeItem, void, void> {
@@ -81,8 +84,19 @@ export async function* walkDependencyTree(
 
   const visitors = {
     [TSESTree.AST_NODE_TYPES.ImportDeclaration]: (node: TSESTree.ImportDeclaration) => {
+      const typeOnly =
+        node.importKind === 'type' ||
+        (node.specifiers.length > 0 &&
+          node.specifiers.every(
+            (specifier) =>
+              specifier.type === TSESTree.AST_NODE_TYPES.ImportSpecifier &&
+              specifier.importKind === 'type',
+          ))
       imports.add({
-        kind: ImportDescriptorKind.Import,
+        kind:
+          distinguishTypeImports && typeOnly
+            ? ImportDescriptorKind.TypeImport
+            : ImportDescriptorKind.Import,
         source: node.source.value,
       })
     },
@@ -206,6 +220,7 @@ export async function* walkDependencyTree(
           visited: visitedSet,
           depth: depth === -1 ? depth : depth - 1,
           ignorePatterns,
+          distinguishTypeImports,
         })
       }
     } else {

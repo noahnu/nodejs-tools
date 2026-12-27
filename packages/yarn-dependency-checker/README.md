@@ -21,6 +21,11 @@ and then:
 yarn dlx @noahnu/yarn-dependency-checker --config=dependencies-checker.config.yaml
 ```
 
+Use `--type-imports-as-dev` or set `typeImportsAsDev: true` in the config file to
+allow packages used only by `import type { Foo }` or `import { type Foo }` in
+`devDependencies`. A runtime import of the same package still requires a regular
+or peer dependency. By default, the checker treats all imports alike.
+
 ## Development
 
 ```sh

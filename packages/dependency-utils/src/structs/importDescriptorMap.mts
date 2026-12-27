@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto'
 
 export enum ImportDescriptorKind {
   Import = 'import',
+  TypeImport = 'type-import',
   DynamicImport = 'dynamic-import',
   Require = 'require',
 }
